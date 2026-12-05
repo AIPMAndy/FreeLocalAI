@@ -1,0 +1,11 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {estimate,filter,command}=require('../fit.js');const models=require('../models.json');const h={mode:'unified',ram:16,vram:0,disk:50,context:'short'};
+test('unique catalog and source URLs',()=>{assert.equal(models.length,12);assert.equal(new Set(models.map(m=>m.tag)).size,12);for(const m of models){assert.equal(m.source,'https://ollama.com/library/'+m.tag);assert.ok(m.sizeGB>0&&m.license&&m.checked);}});
+test('browser dataset matches JSON',()=>{require('../models.js');assert.deepEqual(globalThis.MODELS,models);});
+test('small model fits and large does not',()=>{assert.equal(estimate(models[0],h).status,'yes');assert.equal(estimate(models.find(m=>m.tag==='qwen3.8:27b'),h).status,'no');});
+test('disk shortage blocks',()=>assert.equal(estimate(models[0],{...h,disk:0}).status,'no'));
+test('long context increases required memory',()=>assert.ok(estimate(models[0],{...h,context:'long'}).required>estimate(models[0],h).required));
+test('gpu RAM fallback is not treated as guaranteed',()=>assert.equal(estimate(models.find(m=>m.tag==='gpt-oss:20b'),{...h,mode:'gpu',ram:32,vram:8}).status,'maybe'));
+test('embedding uses pull not run',()=>assert.equal(command(models.find(m=>m.category==='embed')),'ollama pull nomic-embed-text:v1.5'));
+test('search and category filters',()=>assert.equal(filter(models,h,{query:'deepseek',category:'reason'}).length,1));
+test('fit filter and size sort',()=>{const out=filter(models,h,{onlyFit:true});assert.ok(out.every(m=>m.status!=='no'));assert.ok(out.every((m,i)=>i===0||out[i-1].sizeGB<=m.sizeGB));});
+test('invalid input rejected',()=>assert.throws(()=>estimate(models[0],{...h,ram:-1}))); 
