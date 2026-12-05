@@ -83,7 +83,7 @@ CPU 路线加 `-ngl 0`。Apple 芯片选 Metal 发行包，其他独显平台核
 - **权重与商用**。Apache-2.0、MIT 及 Meta 社区许可分别依其条款使用。Meta 还设有可接受使用、署名和规模条款。Gemma 4 E4B 的许可按 Google 对该代的发布文件。DeepSeek 8B 条目使用 R1-0528-Qwen3-8B，核对发行版与底座。 [Meta](https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/LICENSE) · [Google](https://gemma.ai/resources/apache-2/) · [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B) · [Qwen](https://huggingface.co/Qwen/Qwen3-8B)
 - **硬件电费**。整机耗电量用实测平均功率（千瓦）× 运行时间估算，再乘当地电价。需要云端免费额度时查 [FreeToken](https://aipmandy.github.io/FreeToken/)，留意账号条件及用量限制。
 
-FreeLocalAI 源码使用 [MIT](LICENSE)。模型权重和运行器各自遵循上述许可。项目定位参考 [bdmx.ai](https://bdmx.ai/) 的本地部署与硬件选型需求。AI 酋长 Andy / 星觉科技 · [GitHub](https://github.com/AIPMAndy) · [品牌官网](https://metaver.vip/) · [服务官网](https://www.a6no1.cn/)。
+FreeLocalAI 源码使用 [MIT](LICENSE)。模型权重和运行器各自遵循上述许可。项目定位参考 [bdmx.ai](https://bdmx.ai/) 的本地部署与硬件选型需求。AI 酋长 Andy / 星觉科技 · [GitHub](https://github.com/AIPMAndy) · 微信 `AIPMAndy` · [Andy 个人官网](https://metaver.vip/) · [星觉科技公司官网](https://www.a6no1.cn/)。
 
 ## 维护、测试与部署
 

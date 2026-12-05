@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="按电脑系统、内存和运行器筛选本地 AI 模型，查官方许可、量化文件和部署命令。">
-  <title>FreeLocalAI · 本地 AI 模型筛选</title>
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://aipmandy.github.io/FreeLocalAI/">
+  <title>FreeLocalAI · 本地 AI 模型筛选与部署教程</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,6 +18,13 @@
       <a href="https://aipmandy.github.io/FreeToken/">FreeToken</a>
       <a href="https://github.com/AIPMAndy/FreeLocalAI">GitHub</a>
     </nav>
+    <div class="contacts" aria-label="联系 AI 酋长 Andy 与星觉科技">
+      <div class="wechat">微信 <strong id="wechat-id">AIPMAndy</strong>
+        <button id="wechat-copy" type="button" aria-label="复制微信号 AIPMAndy">复制</button>
+      </div>
+      <a href="https://metaver.vip/" target="_blank" rel="noopener noreferrer">Andy 个人官网</a>
+      <a href="https://www.a6no1.cn/" target="_blank" rel="noopener noreferrer">星觉科技公司官网</a>
+    </div>
   </header>
   <main class="frame">
     <section class="hero">
@@ -101,6 +110,14 @@
       </dl>
       <p class="fine"><a href="https://github.com/AIPMAndy/FreeLocalAI#部署教程">看完整安装步骤与离线用法</a></p>
     </section>
+    <section class="costs example" aria-labelledby="example-title">
+      <div>
+        <h2 id="example-title">16 GiB Mac mini 怎么开始</h2>
+        <p>先试短文本摘要和改写。在筛选器选 Apple 芯片、16 GiB、Ollama 和 4,096 token，搜索 Qwen3 0.6B。页面按 0.52 GB 的 Q4_K_M 包估算约 2.6 GiB，系统预留后有 12 GiB 可用预算。</p>
+        <p>如果要检索内部文档，再试 Nomic Embed Text v1.5 生成向量，把原文与索引保存在自己的设备。开始前用少量非敏感样本验证效果。</p>
+      </div>
+      <a class="service-cta" href="https://www.a6no1.cn/contact" target="_blank" rel="noopener noreferrer">咨询团队本地 AI 落地</a>
+    </section>
     <section class="costs" aria-labelledby="costs-title">
       <h2 id="costs-title">使用成本</h2>
       <dl>
@@ -113,10 +130,9 @@
     <footer>
       <span>AI 酋长 Andy / 星觉科技</span>
       <a href="https://github.com/AIPMAndy">开发者</a>
-      <a href="https://metaver.vip/">品牌官网</a>
-      <a href="https://www.a6no1.cn/">服务官网</a>
       <a href="LICENSE">代码许可</a>
       <a href="models.json">型号数据库</a>
+      <a href="sitemap.xml">网站地图</a>
     </footer>
   </main>
   <script src="models.js"></script>

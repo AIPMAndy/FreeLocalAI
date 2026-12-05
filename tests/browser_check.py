@@ -7,11 +7,18 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
 
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+CANONICAL = "https://aipmandy.github.io/FreeLocalAI/"
+CONTACTS = {
+    "Andy 个人官网": "https://metaver.vip/",
+    "星觉科技公司官网": "https://www.a6no1.cn/",
+    "咨询团队本地 AI 落地": "https://www.a6no1.cn/contact",
+}
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -34,6 +41,15 @@ def serve():
 
 def open_site(context, url):
     page = context.new_page()
+    page.add_init_script("""
+      if (window.Clipboard) {
+        const write = Clipboard.prototype.writeText;
+        Clipboard.prototype.writeText = function (value) {
+          window.lastClipboardWrite = value;
+          return write.call(this, value);
+        };
+      }
+    """)
     problems = []
     origin = urlsplit(url)
 
@@ -49,7 +65,46 @@ def open_site(context, url):
     if origin.scheme != "file":
         assert response and response.status == 200, response
     expect(page.locator(".model")).to_have_count(12)
+    expect(page.locator('link[rel="canonical"]')).to_have_attribute("href", CANONICAL)
+    expect(page.locator('meta[name="robots"]')).to_have_attribute("content", "index, follow")
+    expect(page).to_have_title("FreeLocalAI · 本地 AI 模型筛选与部署教程")
     return page, problems
+
+
+def brand_links(page, url, screen_limit, read_clipboard=False):
+    copy = page.get_by_role("button", name="复制微信号 AIPMAndy")
+    expect(copy).to_be_visible()
+    element = copy.bounding_box()
+    assert element["y"] + element["height"] <= screen_limit
+    expect(page.locator("#wechat-id")).to_have_text("AIPMAndy")
+    copy.click()
+    expect(copy).to_have_text("已复制")
+    assert page.evaluate("window.lastClipboardWrite") == "AIPMAndy"
+    if read_clipboard:
+        assert page.evaluate("navigator.clipboard.readText()") == "AIPMAndy"
+
+    for label, target in CONTACTS.items():
+        link = page.get_by_role("link", name=label, exact=True)
+        expect(link).to_have_count(1)
+        expect(link).to_have_attribute("href", target)
+        if label != "咨询团队本地 AI 落地":
+            bounds = link.bounding_box()
+            assert bounds and bounds["y"] + bounds["height"] <= screen_limit
+        if urlsplit(url).scheme == "https":
+            with page.expect_popup() as opening:
+                link.click()
+            popup = opening.value
+            try:
+                popup.wait_for_url(target, wait_until="domcontentloaded")
+            finally:
+                popup.close()
+
+    expect(page.locator(".service-cta")).to_have_count(1)
+    sitemap_url = urljoin(url, "sitemap.xml")
+    response = page.context.request.get(sitemap_url)
+    assert response.ok, response.status
+    sitemap = ElementTree.fromstring(response.body())
+    assert [element.text for element in sitemap.findall(".//{*}loc")] == [CANONICAL]
 
 
 def desktop(playwright, url, screenshots):
@@ -63,6 +118,7 @@ def desktop(playwright, url, screenshots):
         expect(page.locator("#vramField")).to_be_hidden()
         if screenshots:
             page.screenshot(path=str(screenshots / "desktop.png"))
+        brand_links(page, url, screen_limit=960, read_clipboard=True)
 
         page.locator("#query").fill("deepseek")
         expect(page.locator(".model")).to_have_count(1)
@@ -114,7 +170,7 @@ def desktop(playwright, url, screenshots):
         page.locator("#ram").fill("16")
         expect(page.locator(".model")).to_have_count(2)
         assert not problems, problems
-        print(f"PASS Chromium {browser.version} desktop 1440×960 · all runtimes, clipboard, JSON, filters, console and request origins")
+        print(f"PASS Chromium {browser.version} desktop 1440×960 · all runtimes, model and brand clipboard, JSON, filters, canonical and console")
 
 
 def phone(playwright, url, screenshots):
@@ -125,7 +181,8 @@ def phone(playwright, url, screenshots):
         assert page.evaluate("navigator.userAgent.includes('iPhone')")
         assert page.viewport_size == {"width": 390, "height": 664}
         if screenshots:
-            page.screenshot(path=str(screenshots / "phone.png"), full_page=True)
+            page.screenshot(path=str(screenshots / "phone.png"), scale="css")
+        brand_links(page, url, screen_limit=664 * 2)
         page.locator("#platform").select_option("win-x64")
         page.locator("#runtime").select_option("mlx")
         expect(page.locator("#error")).to_contain_text("Windows")
@@ -134,12 +191,20 @@ def phone(playwright, url, screenshots):
         expect(page.locator(".model")).to_have_count(1)
         expect(page.locator(".model h3")).to_have_text("Qwen2.5 Coder 7B")
         expect(page.get_by_role("link", name="下载 GGUF")).to_be_visible()
+        expected_command = page.locator(".model .command code").text_content()
+        page.locator(".model").get_by_role("button", name="复制", exact=True).click()
+        expect(page.locator(".model").get_by_role("button", name="已复制")).to_be_visible()
+        assert page.evaluate("window.lastClipboardWrite") == expected_command
+        with page.expect_download() as pending:
+            page.get_by_role("button", name="导出 JSON").click()
+        data = json.loads(Path(pending.value.path()).read_text(encoding="utf-8"))
+        assert [model["installCommand"] for model in data] == [expected_command]
         page.locator("#disk").fill("0")
         page.locator("#onlyFit").check()
         expect(page.locator("#empty")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not problems, problems
-        print(f"PASS WebKit {browser.version} iPhone 13 emulation · layout, platform, search, disk filter, console and request origins")
+        print(f"PASS WebKit {browser.version} iPhone 13 emulation · layout, platform, search, disk filter, model and brand clipboard, JSON, canonical and console")
 
 
 def smoke(url, screenshots, local_file=False):
