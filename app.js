@@ -112,23 +112,42 @@ function render() {
   byId('empty').hidden = Boolean(error) || current.length > 0;
 }
 
-byId('models').addEventListener('click', async (event) => {
-  const button = event.target.closest('button[data-copy]');
-  if (!button) return;
-  const code = button.parentElement.querySelector('code');
+async function copyText(source, button, label) {
+  const status = byId('live');
   try {
-    await navigator.clipboard.writeText(code.textContent);
+    await navigator.clipboard.writeText(source.textContent.trim());
     button.textContent = '已复制';
-    byId('live').textContent = '部署命令已复制。';
+    status.textContent = label + '已复制。';
   } catch {
     const range = document.createRange();
-    range.selectNodeContents(code);
+    range.selectNodeContents(source);
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    button.textContent = '已选中';
-    byId('live').textContent = '命令已选中，请使用浏览器的复制功能。';
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      // Keep the selected value available for manual copying.
+    }
+    if (copied) {
+      selection.removeAllRanges();
+      button.textContent = '已复制';
+      status.textContent = label + '已复制。';
+    } else {
+      button.textContent = '已选中';
+      status.textContent = label + '已选中，请使用浏览器的复制功能。';
+    }
   }
+}
+
+byId('wechat-copy').addEventListener('click', (event) => {
+  copyText(byId('wechat-id'), event.currentTarget, '微信号');
+});
+
+byId('models').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-copy]');
+  if (button) copyText(button.parentElement.querySelector('code'), button, '部署命令');
 });
 
 byId('export').addEventListener('click', () => {
