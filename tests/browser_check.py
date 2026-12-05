@@ -90,14 +90,6 @@ def brand_links(page, url, screen_limit, read_clipboard=False):
         if label != "咨询团队本地 AI 落地":
             bounds = link.bounding_box()
             assert bounds and bounds["y"] + bounds["height"] <= screen_limit
-        if urlsplit(url).scheme == "https":
-            with page.expect_popup() as opening:
-                link.click()
-            popup = opening.value
-            try:
-                popup.wait_for_url(target, wait_until="domcontentloaded")
-            finally:
-                popup.close()
 
     expect(page.locator(".service-cta")).to_have_count(1)
     sitemap_url = urljoin(url, "sitemap.xml")
@@ -105,6 +97,20 @@ def brand_links(page, url, screen_limit, read_clipboard=False):
     assert response.ok, response.status
     sitemap = ElementTree.fromstring(response.body())
     assert [element.text for element in sitemap.findall(".//{*}loc")] == [CANONICAL]
+
+
+def check_destinations(page, url):
+    if urlsplit(url).scheme != "https":
+        return
+    for label, target in CONTACTS.items():
+        page.bring_to_front()
+        with page.expect_popup() as opening:
+            page.get_by_role("link", name=label, exact=True).click()
+        popup = opening.value
+        try:
+            popup.wait_for_url(target, wait_until="domcontentloaded")
+        finally:
+            popup.close()
 
 
 def desktop(playwright, url, screenshots):
@@ -170,6 +176,7 @@ def desktop(playwright, url, screenshots):
         page.locator("#ram").fill("16")
         expect(page.locator(".model")).to_have_count(2)
         assert not problems, problems
+        check_destinations(page, url)
         print(f"PASS Chromium {browser.version} desktop 1440×960 · all runtimes, model and brand clipboard, JSON, filters, canonical and console")
 
 
@@ -204,6 +211,7 @@ def phone(playwright, url, screenshots):
         expect(page.locator("#empty")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not problems, problems
+        check_destinations(page, url)
         print(f"PASS WebKit {browser.version} iPhone 13 emulation · layout, platform, search, disk filter, model and brand clipboard, JSON, canonical and console")
 
 
