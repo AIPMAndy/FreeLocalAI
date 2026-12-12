@@ -36,6 +36,7 @@ function renderModel(model, index) {
     </div>
     <h3>${escapeHtml(model.name)}</h3>
     <p class="description fine">${escapeHtml(model.description)} · ${escapeHtml(model.parameters)} 参数</p>
+    <div class="memory-bar ${model.status}" aria-hidden="true"><i style="width:${model.budget ? Math.min(100, model.required / model.budget * 100) : 100}%"></i></div>
     <dl>
       <div><dt>权重下载</dt><dd>${sizeFormatter.format(model.sizeGB)} GB</dd></div>
       <div><dt>估算内存</dt><dd>${model.required} GiB</dd></div>
@@ -92,21 +93,70 @@ function render() {
         runtime,
         category: byId('category').value,
         commercial: byId('commercial').value,
-        query: byId('query').value,
         onlyFit: byId('onlyFit').checked
       });
+      const query = byId('query').value.trim().toLowerCase();
+      if (query) {
+        current = current.filter(model => {
+          const task = categoryLabels[model.category];
+          return [model.name, model.tag, model.repo, model.publisher, model.description,
+            model.license, model.format, task, englishModelText(task), englishModelText(model.description)]
+            .join(' ').toLowerCase().includes(query);
+        });
+      }
     } catch (exception) {
       if (!(exception instanceof RangeError)) throw exception;
       error = '请输入有效的内存和硬盘容量。';
     }
   }
 
+  for (const key of ['ram', 'vram', 'disk']) {
+    const field = byId(key);
+    const active = key !== 'vram' || mode === 'gpu';
+    const invalid = active && (field.value === '' || !field.validity.valid);
+    const hint = byId(key + '-hint');
+    hint.hidden = !invalid;
+    if (invalid) {
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', hint.id);
+    } else {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    }
+  }
   byId('error').textContent = error;
   byId('error').hidden = !error;
+  if (error) byId('setup').open = true;
   byId('export').disabled = current.length === 0;
   const roomy = current.filter((model) => model.status === 'yes').length;
   const check = current.filter((model) => model.status === 'maybe').length;
   byId('stats').textContent = error ? '' : current.length + ' 个型号 · ' + roomy + ' 个有余量 · ' + check + ' 个需实测';
+  document.querySelectorAll('[data-ram]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.ram === byId(mode === 'gpu' ? 'vram' : 'ram').value));
+  });
+  const blocks = document.querySelector('.blocks');
+  blocks.replaceChildren(...current.map(model => {
+    const segment = document.createElement('i');
+    segment.className = model.status;
+    return segment;
+  }));
+  const en = document.documentElement.lang === 'en';
+  byId('meter-total').textContent = error ? '—' : roomy + ' / ' + current.length + (en ? ' fit comfortably' : ' 个有余量');
+  const counts = [roomy,check,current.length-roomy-check];
+  [...byId('legend').children].forEach((item,i) => item.dataset.count = counts[i]);
+  const device = PLATFORMS[platform].label.split(' · ')[0];
+  const capacity = byId(mode === 'gpu' ? 'vram' : 'ram');
+  const mem = capacity.getAttribute('aria-invalid') === 'true'
+    ? (en ? 'Check capacity' : '请检查容量')
+    : capacity.value + (mode === 'gpu' ? ' GiB VRAM' : ' GiB RAM');
+  document.querySelector('.presets').setAttribute('aria-label',mode === 'gpu' ? (en ? 'VRAM presets' : '显存预设') : (en ? 'RAM presets' : '内存预设'));
+  document.querySelector('.presets').dataset.mode = mode === 'gpu' ? 'VRAM' : 'RAM';
+  byId('hardware-title').dataset.spec = device + ' · ' + mem;
+  const setup = new URL(document.querySelector('[rel=canonical]').href);
+  for (const name of shareFields) setup.searchParams.set(name, byId(name).value);
+  const share = document.querySelector('[data-share]');
+  share.disabled = Boolean(error);
+  share.dataset.share = error ? '' : setup.href;
   byId('models').innerHTML = current.map(renderModel).join('');
   byId('empty').textContent = '没有符合条件的模型。可以更改运行器、用途或容量筛选。';
   byId('empty').hidden = Boolean(error) || current.length > 0;
@@ -170,4 +220,33 @@ byId('platform').addEventListener('change', () => {
 for (const key of ['runtime', 'mode', 'ram', 'vram', 'disk', 'context', 'replicas', 'query', 'category', 'commercial', 'onlyFit']) {
   byId(key).addEventListener('input', render);
 }
+
+// Share only explicit hardware settings. Search text and local information stay private.
+const shareFields = ['platform','runtime','mode','ram','vram','disk','context','replicas','category','commercial'];
+const params = new URLSearchParams(location.search);
+for (const key of shareFields) {
+  const field = byId(key);
+  const value = params.get(key);
+  if (!value) continue;
+  if (field.options ? [...field.options].some(o => o.value === value) :
+      Number.isFinite(Number(value)) && Number(value) >= +field.min && Number(value) <= +field.max) {
+    field.value = value;
+    if (key === 'platform') updateModes(value);
+  }
+}
+document.addEventListener('languagechange',render);
+if (matchMedia('(max-width: 850px)').matches) byId('setup').open = false;
+document.querySelectorAll('[data-ram]').forEach(button => {
+  button.addEventListener('click', () => {
+    byId(byId('mode').value === 'gpu' ? 'vram' : 'ram').value = button.dataset.ram;
+    render();
+  });
+});
+byId('reset').addEventListener('click', () => {
+  byId('query').value = '';
+  byId('category').value = byId('commercial').value = 'all';
+  byId('onlyFit').checked = false;
+  render();
+  byId('query').focus();
+});
 render();

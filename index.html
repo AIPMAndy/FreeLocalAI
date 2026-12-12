@@ -8,44 +8,70 @@
   <link rel="canonical" href="https://aipmandy.github.io/FreeLocalAI/">
   <title>FreeLocalAI · 本地 AI 模型筛选与部署教程</title>
   <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"FreeLocalAI","url":"https://aipmandy.github.io/FreeLocalAI/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","inLanguage":["zh-CN","en"]}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aipmandy.github.io/FreeLocalAI/">
+<meta property="og:site_name" content="FreeLocalAI">
+<meta property="og:title" content="FreeLocalAI · 本地 AI 模型筛选与部署教程">
+<meta property="og:description" content="估算内存与硬盘，比较本地模型的许可和部署路径。支持 Ollama、LM Studio、MLX-LM 与 llama.cpp。">
+<meta property="og:image" content="https://aipmandy.github.io/FreeLocalAI/preview.png">
+<meta property="og:image:alt" content="FreeLocalAI · 本地 AI 模型筛选与部署教程">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aipmandy.github.io/FreeLocalAI/preview.png">
+<link rel="preload" as="script" href="models.js">
+<link rel="preload" as="script" href="fit.js">
+<link rel="preload" as="script" href="language.js">
+<link rel="preload" as="script" href="app.js">
+<link rel="expect" href="#localized-ui" blocking="render">
 </head>
 <body>
   <header class="frame">
-    <a class="brand" href="./"><span>Free</span>LocalAI</a>
-    <nav aria-label="主导航">
+    <a class="brand" href="./"><i aria-hidden="true"></i><span>Free</span>LocalAI</a>
+    <nav aria-label="主导航"><button id="language" type="button" lang="en" aria-label="EN · Switch to English">EN</button>
       <a href="#catalog">模型库</a>
       <a href="#guides">部署教程</a>
       <a href="https://aipmandy.github.io/FreeToken/">FreeToken</a>
       <a href="https://github.com/AIPMAndy/FreeLocalAI">GitHub</a>
     </nav>
-    <div class="contacts" aria-label="联系 AI 酋长 Andy 与星觉科技">
-      <div class="wechat">微信 <strong id="wechat-id">AIPMAndy</strong>
+    <div class="contacts" role="group" aria-label="联系 AI 酋长 Andy 与星觉科技">
+      <div class="wechat"><span>微信 <strong id="wechat-id">AIPMAndy</strong></span>
         <button id="wechat-copy" type="button" aria-label="复制微信号 AIPMAndy">复制</button>
       </div>
+      <a href="https://x.com/AIPMAndy" target="_blank" rel="noopener noreferrer">X @AIPMAndy</a>
       <a href="https://metaver.vip/" target="_blank" rel="noopener noreferrer">Andy 个人官网</a>
       <a href="https://www.a6no1.cn/" target="_blank" rel="noopener noreferrer">星觉科技公司官网</a>
     </div>
   </header>
   <main class="frame">
     <section class="hero">
-      <h1>你的电脑能跑哪些 AI 模型？</h1>
-      <p>选系统和运行器，按内存和硬盘筛模型。每个推荐版本都有许可、下载证据和可以复制的命令。</p>
+      <div class="lead"><h1>你的电脑能跑哪些 AI 模型？</h1>
+        <p>无需上传设备信息。选择内存或显存，查看适合的模型、许可和启动命令。</p>
+        <div class="presets" role="group" aria-label="内存预设"><button type="button" data-ram="8">8 GiB</button><button type="button" data-ram="16">16 GiB</button><button type="button" data-ram="32">32 GiB</button><button type="button" data-ram="64">64 GiB</button></div>
+      </div>
+      <div class="meter"><div><span>适配预估</span><b id="meter-total"></b></div>
+        <div class="blocks" aria-hidden="true"></div>
+        <div id="legend"><span>有余量</span><span>需实测</span><span>超预算</span></div>
+      </div>
     </section>
     <div class="layout" id="catalog">
       <aside class="panel" aria-labelledby="hardware-title">
-        <h2 id="hardware-title">我的电脑</h2>
+        <details id="setup" open><summary id="hardware-title">我的电脑</summary>
         <div class="fields">
           <label class="field">操作系统与芯片<select id="platform"></select></label>
           <label class="field">运行器<select id="runtime"></select></label>
           <label class="field">计算方式<select id="mode"></select></label>
           <label class="field">系统内存（GiB）
             <input id="ram" type="number" inputmode="decimal" min="1" max="2048" step="any" value="16">
+            <small id="ram-hint" class="field-hint" hidden>1–2048 GiB</small>
           </label>
           <label class="field" id="vramField" hidden>独立显存（GiB）
             <input id="vram" type="number" inputmode="decimal" min="0" max="1024" step="any" value="8">
+            <small id="vram-hint" class="field-hint" hidden>0–1024 GiB</small>
           </label>
           <label class="field">可用硬盘（GB）
             <input id="disk" type="number" inputmode="decimal" min="0" max="100000" step="any" value="50">
+            <small id="disk-hint" class="field-hint" hidden>0–100000 GB</small>
           </label>
           <label class="field">单实例上下文
             <select id="context">
@@ -65,9 +91,9 @@
           <summary>怎么算内存</summary>
           <p>按量化文件大小、上下文和模型实例数估算，扣除操作系统或显存预留。多个 Agent 如果共享模型服务，内存由并发会话及缓存决定。<a href="https://github.com/AIPMAndy/FreeLocalAI#估算方法">完整公式</a></p>
         </details>
-      </aside>
+      </details><button class="share-link" data-share>分享配置</button></aside>
       <section class="results" aria-labelledby="models-title">
-        <h2 id="models-title">模型库</h2>
+        <div class="listhead"><h2 id="models-title">模型库</h2><button id="reset">重置筛选</button></div>
         <p id="runtimeHelp" class="fine"></p>
         <p id="error" role="alert" class="notice" hidden></p>
         <div class="toolbar">
@@ -95,7 +121,7 @@
           <label class="check"><input type="checkbox" id="onlyFit"> 隐藏估算不满足的模型</label>
         </div>
         <div id="models" class="cards"></div>
-        <p class="notice" id="empty" hidden></p>
+        <p class="notice" id="empty" role="status" hidden></p>
         <p id="live" role="status" class="sr"></p>
         <noscript><p class="notice">启用 JavaScript 使用筛选，或 <a href="models.json">直接查看型号数据库</a>。</p></noscript>
       </section>
@@ -137,6 +163,8 @@
   </main>
   <script src="models.js"></script>
   <script src="fit.js"></script>
+  <script src="language.js"></script>
   <script src="app.js"></script>
+<span id="localized-ui" hidden></span>
 </body>
 </html>
