@@ -91,7 +91,8 @@
           <summary>怎么算内存</summary>
           <p>按量化文件大小、上下文和模型实例数估算，扣除操作系统或显存预留。多个 Agent 如果共享模型服务，内存由并发会话及缓存决定。<a href="https://github.com/AIPMAndy/FreeLocalAI#估算方法">完整公式</a></p>
         </details>
-      </details><button class="share-link" data-share>分享配置</button></aside>
+      </details><button class="share-link" data-share>分享配置</button>
+        <small class="share-scope">链接含所选配置和筛选项，不含搜索词。</small></aside>
       <section class="results" aria-labelledby="models-title">
         <div class="listhead"><h2 id="models-title">模型库</h2><button id="reset">重置筛选</button></div>
         <p id="runtimeHelp" class="fine"></p>
@@ -120,6 +121,23 @@
           <p id="stats" role="status"></p>
           <label class="check"><input type="checkbox" id="onlyFit"> 隐藏估算不满足的模型</label>
         </div>
+        <div class="first-fit" id="starter" hidden>
+          <div><small id="starter-kind"></small><strong id="starter-model"></strong><span id="starter-details"></span></div>
+          <button type="button" id="show-command">查看命令 ↓</button>
+        </div><details id="inquiry">
+  <summary>咨询提纲 · 整理本地 AI 试点需求</summary>
+  <div class="brief-body">
+    <p>如需 AI 工作流咨询，可先与 Andy 确认目标、交付和费用。使用本站无需咨询。</p>
+    <label for="brief-draft">编辑咨询提纲</label>
+    <textarea id="brief-draft" rows="6" maxlength="900" autocomplete="off" spellcheck="false" aria-describedby="brief-note"></textarea>
+    <p id="brief-note">只在本页编辑。请勿填入密码、地址或内部资料。复制后可自行发给微信 AIPMAndy。</p>
+    <div class="brief-actions">
+      <button type="button" id="copy-brief">复制提纲</button>
+      <a id="consult-scope" href="https://www.a6no1.cn/contact" target="_blank" rel="noopener noreferrer">查看咨询流程 ↗</a>
+    </div>
+    <div id="brief-status" role="status"></div>
+  </div>
+</details>
         <div id="models" class="cards"></div>
         <p class="notice" id="empty" role="status" hidden></p>
         <p id="live" role="status" class="sr"></p>

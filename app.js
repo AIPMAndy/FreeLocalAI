@@ -154,10 +154,27 @@ function render() {
   byId('hardware-title').dataset.spec = device + ' · ' + mem;
   const setup = new URL(document.querySelector('[rel=canonical]').href);
   for (const name of shareFields) setup.searchParams.set(name, byId(name).value);
+  setup.hash = 'catalog';
+  if (byId('onlyFit').checked) setup.searchParams.set('fit','1');
   const share = document.querySelector('[data-share]');
   share.disabled = Boolean(error);
   share.dataset.share = error ? '' : setup.href;
   byId('models').innerHTML = current.map(renderModel).join('');
+  // The catalog is sorted by download size. Avoid suggesting an embedding
+  // model for an unspecified task when a language model is available.
+  const fits = current.filter(m => m.status === 'yes');
+  const pick = fits.find(m => m.category !== 'embed') || fits[0];
+  byId('starter').hidden = !pick;
+  if (pick) {
+    const kind = pick.category === 'embed' ?
+      (en ? 'Smallest fitting embedding model' : '试跑首选 · 小体积向量模型') :
+      (en ? 'Try first · smaller language model' : '试跑首选 · 优先小体积语言模型');
+    byId('starter-kind').textContent = kind;
+    byId('starter-model').textContent = pick.name;
+    byId('starter-details').textContent = sizeFormatter.format(pick.sizeGB) + ' GB ' + (en ? 'download' : '下载') +
+      ' · ' + pick.required + ' GiB ' + (en ? 'estimated memory' : '预估内存');
+    byId('show-command').dataset.index = current.indexOf(pick);
+  }
   byId('empty').textContent = '没有符合条件的模型。可以更改运行器、用途或容量筛选。';
   byId('empty').hidden = Boolean(error) || current.length > 0;
 }
@@ -234,6 +251,14 @@ for (const key of shareFields) {
     if (key === 'platform') updateModes(value);
   }
 }
+byId('onlyFit').checked = params.get('fit') === '1';
+byId('show-command').addEventListener('click', () => {
+  const button = byId('models').querySelector('[data-copy="' + byId('show-command').dataset.index + '"]');
+  if (button) {
+    button.scrollIntoView({block:'center'});
+    button.focus({preventScroll:true});
+  }
+});
 document.addEventListener('languagechange',render);
 if (matchMedia('(max-width: 850px)').matches) byId('setup').open = false;
 document.querySelectorAll('[data-ram]').forEach(button => {

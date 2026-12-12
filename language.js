@@ -2,6 +2,14 @@
 const englishModelText = (() => {
   const key = 'FreeLocalAI:language';
   const words = {
+  "咨询提纲 · 整理本地 AI 试点需求": "Brief · Plan a local AI pilot",
+  "如需 AI 工作流咨询，可先与 Andy 确认目标、交付和费用。使用本站无需咨询。": "For optional AI workflow consulting, agree on goals, deliverables and fees with Andy first. The site is free to use.",
+  "编辑咨询提纲": "Edit your brief",
+  "只在本页编辑。请勿填入密码、地址或内部资料。复制后可自行发给微信 AIPMAndy。": "Edited only on this page. Omit passwords, addresses and internal data. Copy and send it yourself to AIPMAndy on WeChat.",
+  "复制提纲": "Copy brief",
+  "查看咨询流程 ↗": "How consultations work ↗",
+  "查看命令 ↓": "View command ↓",
+  "链接含所选配置和筛选项，不含搜索词。": "Includes settings and filters, never your search text.",
   "微信": "WeChat",
   "微信 AIPMAndy": "WeChat AIPMAndy",
   "微信号": "WeChat ID",
@@ -281,6 +289,7 @@ const englishModelText = (() => {
     const en = document.documentElement.lang === 'en';
     try {
       await navigator.clipboard.writeText(text);
+      if (!contact) document.dispatchEvent(new Event('freekit:copied'));
       message.textContent = contact ? (en ? 'WeChat ID copied' : '已复制微信号 AIPMAndy') : (en ? 'Link copied' : '已复制链接');
       timer = setTimeout(() => message.replaceChildren(), 2400);
     } catch {
@@ -294,6 +303,71 @@ const englishModelText = (() => {
       close.onclick = () => { message.replaceChildren(); button.focus(); };
       message.replaceChildren(help, input, close);
       input.focus(); input.select();
+    }
+  });
+})();
+
+// Only coarse, in-page actions. No requests, persistent identifiers or user text.
+(() => {
+  const form = document.getElementById('inquiry');
+  if (!form) return;
+  const lang = () => document.documentElement.lang === 'en';
+  const fromShare = new URLSearchParams(location.search).has('platform');
+  const source = fromShare ? 'shared-link' : !document.referrer ? 'direct' :
+    document.referrer.startsWith(location.origin + '/') ? 'same-site' : 'referral';
+  function step(event) {
+    document.dispatchEvent(new CustomEvent('freekit:step', {
+      detail: { product: 'FreeLocalAI', event, source, language: lang() ? 'en' : 'zh' }
+    }));
+  }
+  step('view');
+  let activated = false;
+  function activate(event) {
+    if (activated || !event.isTrusted || !event.target.closest('#show-command,[data-ram],#onlyFit,#runtime,#category')) return;
+    if (event.type === 'click' && event.target.matches('input,select')) return;
+    if (event.target.matches('input,select') && !event.target.validity.valid) return;
+    activated = true;
+    step('activate');
+  }
+  document.addEventListener('click', activate);
+  document.addEventListener('submit', activate);
+  document.addEventListener('change', activate);
+  document.addEventListener('freekit:copied', () => step('share_copy'));
+  const draft = document.getElementById('brief-draft');
+  const note = document.getElementById('brief-status');
+  const contact = document.getElementById('consult-scope');
+  let edited = false;
+  draft.addEventListener('input', () => { edited = true; note.textContent = ''; });
+  const meta = [...document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]')].map(el => [el,el.content]);
+  function translate() {
+    if (!edited) draft.value = lang()
+      ? 'FreeLocalAI\n1. My role and stage\n2. Objective and deadline\n3. Current obstacle (e.g. testing one team task using public samples)\n4. Preferred support (one session or follow-up)'
+      : 'FreeLocalAI\n1. 我的角色和阶段\n2. 目标和时间范围\n3. 卡点（例如先用少量公开样本验证一个团队场景）\n4. 希望单次咨询还是分阶段陪跑';
+    note.textContent = '';
+    for (const [el, original] of meta) el.content = lang() ? 'Filter local models by memory and runtime. Find a starting package, inspect its command and share the selected settings.' : original;
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.content = document.title;
+    const ogLocale = document.querySelector('meta[property="og:locale"]');
+    if (ogLocale) ogLocale.content = lang() ? 'en_US' : 'zh_CN';
+  }
+  translate();
+  document.addEventListener('languagechange', translate);
+  form.addEventListener('toggle', () => { if (form.open) step('brief_open'); });
+  contact.addEventListener('click', () => step('consult_info'));
+  document.getElementById('copy-brief').addEventListener('click', async () => {
+    if (!draft.value.trim()) {
+      note.textContent = lang() ? 'Add a goal before copying.' : '请先写下目标。';
+      draft.focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(draft.value.trim());
+      note.textContent = lang() ? 'Copied. Nothing was sent.' : '提纲已复制，尚未发送。';
+      step('brief_copy');
+    } catch {
+      draft.focus();
+      draft.select();
+      note.textContent = lang() ? 'Copy the selected text manually.' : '请手动复制已选中的提纲。';
     }
   });
 })();
