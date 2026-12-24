@@ -69,6 +69,8 @@ CPU 路线加 `-ngl 0`。Apple 芯片选 Metal 发行包，其他独显平台核
 
 ## 估算方法
 
+[内存对照表](index.md) 由现有估算器和型号清单生成，更新它们后运行 `node guide.mjs` 同步。
+
 - 权重大小来自清单中的模型、投影器及草稿模型层，或发布者量化文件的字节数。常规磁盘预留按 1.2 倍权重体积，LM Studio 的复制导入按 2.2 倍。GB 是十进制，GiB 是二进制。
 - 单实例内存估算为权重 GiB × 1.15 加运行开销。短对话 2 GiB、长对话 5 GiB，视觉额外加 1 GiB。短、长向量请求分别预留 1、3 GiB。按独立实例数放大，不重复计算同一下载文件。
 - 系统保留 4 GiB 或总 RAM 的 20% 中的较大值。独显保留 1 GiB。容量低于可用预算的 85% 以内显示有余量，接近上限或只能尝试卸载时显示需要实测。已知上下文超限和磁盘不足会直接标明。
@@ -91,6 +93,7 @@ FreeLocalAI 源码使用 [MIT](LICENSE)。模型权重和运行器各自遵循�
 
 ```sh
 python3 build.py --check
+node guide.mjs --check
 node --test tests/fit.test.js
 
 # 可选浏览器回归，使用支持 Playwright 的 Python

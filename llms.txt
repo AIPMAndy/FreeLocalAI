@@ -1,0 +1,18 @@
+# FreeLocalAI
+
+> 本地 AI 模型筛选器。输入硬件和运行器，在浏览器里估算模型所需内存，查分发包和权重许可。
+> FreeLocalAI helps you compare local models before downloading them. Its catalog and estimates run in the browser, including from a local copy.
+
+## 从哪里开始 / Start here
+
+- [电脑能跑哪些模型？ / Check my hardware](https://aipmandy.github.io/FreeLocalAI/) · 选择系统、运行器、RAM 或显存与剩余硬盘。
+- [内存对照表 / Memory comparison](https://aipmandy.github.io/FreeLocalAI/index.md) · 看同一量化包在 4096 和 16384 token 下的估算差别，以及 16 GiB Mac 上的 Qwen3 示例。
+- [模型及来源 / Model records](https://aipmandy.github.io/FreeLocalAI/models.json) · 核对模型卡、包大小、校验值、具体文件的许可与核对日期。
+- [估算方法 / Estimator](https://aipmandy.github.io/FreeLocalAI/fit.js) · See memory reserves, disk limits, and context choices for a specific runtime.
+
+## 适用范围 / Scope
+
+FreeLocalAI estimates memory in GiB and storage in GB for Ollama, LM Studio, MLX-LM and llama.cpp. It does not install models or measure inference speed. Check the selected package and its license before using it commercially.
+
+- [站点地图 / Sitemap](https://aipmandy.github.io/FreeLocalAI/sitemap.xml)
+- [代码与使用说明 / Source and setup](https://github.com/AIPMAndy/FreeLocalAI)

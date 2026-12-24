@@ -92,6 +92,12 @@ def brand_links(page, url, screen_limit, read_clipboard=False):
             assert bounds and bounds["y"] + bounds["height"] <= screen_limit
 
     expect(page.locator(".service-cta")).to_have_count(1)
+    for name in ("llms.txt", "index.md"):
+        expect(page.locator(f'link[href="{CANONICAL}{name}"]')).to_have_count(1)
+        guide = page.context.request.get(urljoin(url, name))
+        assert guide.status == 200 and guide.text().startswith("# FreeLocalAI")
+        assert CANONICAL in guide.text() and "4096" in guide.text()
+
     sitemap_url = urljoin(url, "sitemap.xml")
     response = page.context.request.get(sitemap_url)
     assert response.ok, response.status
@@ -118,7 +124,7 @@ def desktop(playwright, url, screenshots):
     if os.environ.get("CHROMIUM_PATH"):
         launch["executable_path"] = os.environ["CHROMIUM_PATH"]
     with playwright.chromium.launch(**launch) as browser:
-        context = browser.new_context(viewport={"width": 1440, "height": 960}, accept_downloads=True)
+        context = browser.new_context(locale="zh-CN", viewport={"width": 1440, "height": 960}, accept_downloads=True)
         context.grant_permissions(["clipboard-read", "clipboard-write"])
         page, problems = open_site(context, url)
         expect(page.locator("#vramField")).to_be_hidden()
@@ -183,13 +189,16 @@ def desktop(playwright, url, screenshots):
 def phone(playwright, url, screenshots):
     device = playwright.devices["iPhone 13"]
     with playwright.webkit.launch() as browser:
-        page, problems = open_site(browser.new_context(**device), url)
+        page, problems = open_site(browser.new_context(locale="zh-CN", **device), url)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.evaluate("navigator.userAgent.includes('iPhone')")
         assert page.viewport_size == {"width": 390, "height": 664}
         if screenshots:
             page.screenshot(path=str(screenshots / "phone.png"), scale="css")
         brand_links(page, url, screen_limit=664 * 2)
+        # On a phone the hardware panel starts collapsed.
+        if not page.locator("#platform").is_visible():
+            page.locator("#setup > summary").tap()
         page.locator("#platform").select_option("win-x64")
         page.locator("#runtime").select_option("mlx")
         expect(page.locator("#error")).to_contain_text("Windows")
@@ -220,8 +229,8 @@ def smoke(url, screenshots, local_file=False):
         desktop(playwright, url, screenshots)
         phone(playwright, url, screenshots)
         if local_file:
-            with playwright.chromium.launch() as browser:
-                _, problems = open_site(browser.new_context(), (ROOT / "index.html").as_uri())
+            with playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH")) as browser:
+                _, problems = open_site(browser.new_context(locale="zh-CN"), (ROOT / "index.html").as_uri())
                 assert not problems, problems
             print("PASS direct file:// offline catalog load")
 
