@@ -3,6 +3,21 @@
 > 本地 AI 模型筛选器。输入硬件和运行器，在浏览器里估算模型所需内存，查分发包和权重许可。
 > FreeLocalAI helps you compare local models before downloading them. Its catalog and estimates run in the browser, including from a local copy.
 
+## 16 GiB 的 Apple 芯片 Mac 能试哪个小模型？
+
+以 Qwen3 0.6B 为例。Ollama 的 Q4_K_M 包约 0.52 GB。按 16 GiB 统一内存、50 GB 可用硬盘和单实例估算，4,096 token 需要 2.6 GiB，16,384 token 需要 5.6 GiB。系统预留 4 GiB，估算预算为 12 GiB。两种长度都有余量，实际速度、峰值内存和兼容性仍需设备验证。
+
+- [打开只读示例](https://aipmandy.github.io/FreeLocalAI/?platform=mac-arm&runtime=ollama&mode=unified&ram=16&disk=50&context=short&replicas=1&category=chat&fit=1#catalog) · [输入、预期输出与错误处理 JSON](https://aipmandy.github.io/FreeLocalAI/task.json)
+- [页面原文](https://aipmandy.github.io/FreeLocalAI/#memory-example) · [内存对照表](https://aipmandy.github.io/FreeLocalAI/index.md)
+- fit=1 只移除 no，保留 maybe。容量判断不代表实测。详细预算、运行器前提和换包差异见[内存对照表](https://aipmandy.github.io/FreeLocalAI/index.md)。被容量筛选全部隐藏时，选择「查看被隐藏的型号」核对各包的限制。
+- 打开示例配置，找到 Qwen3 0.6B 卡片，切换上下文比较。无需安装运行器或下载权重。
+
+### Which small model can I try on a 16 GiB Apple silicon Mac?
+
+For Qwen3 0.6B the Ollama Q4_K_M package is about 0.52 GB. With 16 GiB of unified memory, 50 GB free disk and one instance, estimated memory is 2.6 GiB at 4,096 tokens or 5.6 GiB at 16,384 tokens. After a 4 GiB system reserve, the budget is 12 GiB. Both estimates leave room. Speed, peak memory and compatibility still need device testing. Open the example, find Qwen3 0.6B and switch context lengths. No runtime installation or model download is required.
+
+[Read-only example](https://aipmandy.github.io/FreeLocalAI/?platform=mac-arm&runtime=ollama&mode=unified&ram=16&disk=50&context=short&replicas=1&category=chat&fit=1#catalog) · [Inputs, expected results and recovery](https://aipmandy.github.io/FreeLocalAI/task.json)
+
 ## 从哪里开始 / Start here
 
 - [电脑能跑哪些模型？ / Check my hardware](https://aipmandy.github.io/FreeLocalAI/) · 选择系统、运行器、RAM 或显存与剩余硬盘。

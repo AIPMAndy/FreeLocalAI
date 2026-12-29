@@ -10,7 +10,7 @@
   <link rel="describedby" type="text/plain" href="https://aipmandy.github.io/FreeLocalAI/llms.txt" title="FreeLocalAI · llms.txt">
   <title>FreeLocalAI · 本地 AI 模型筛选与部署教程</title>
   <link rel="stylesheet" href="style.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"FreeLocalAI","url":"https://aipmandy.github.io/FreeLocalAI/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","inLanguage":["zh-CN","en"],"description":"按系统、内存、显存和剩余硬盘选择本地 AI 模型。对比 Ollama、LM Studio、MLX-LM 和 llama.cpp 的部署条件，查看模型卡、量化文件和许可。","isAccessibleForFree":true,"subjectOf":"https://aipmandy.github.io/FreeLocalAI/index.md","sameAs":"https://github.com/AIPMAndy/FreeLocalAI"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"FreeLocalAI","url":"https://aipmandy.github.io/FreeLocalAI/","applicationCategory":"DeveloperApplication","inLanguage":["zh-CN","en"],"description":"按系统、内存、显存和剩余硬盘选择本地 AI 模型。对比 Ollama、LM Studio、MLX-LM 和 llama.cpp 的部署条件，查看模型卡、量化文件和许可。","isAccessibleForFree":true,"subjectOf":"https://aipmandy.github.io/FreeLocalAI/index.md","sameAs":"https://github.com/AIPMAndy/FreeLocalAI","browserRequirements":"交互筛选需要 JavaScript。内存示例和估算规则可直接阅读。","hasPart":{"@type":"WebPageElement","url":"https://aipmandy.github.io/FreeLocalAI/#memory-example","name":"16 GiB 的 Apple 芯片 Mac 能试哪个小模型？","description":"以 Qwen3 0.6B 为例。Ollama 的 Q4_K_M 包约 0.52 GB。按 16 GiB 统一内存、50 GB 可用硬盘和单实例估算，4,096 token 需要 2.6 GiB，16,384 token 需要 5.6 GiB。","inLanguage":"zh-CN"}}</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aipmandy.github.io/FreeLocalAI/">
 <meta property="og:site_name" content="FreeLocalAI">
@@ -26,6 +26,7 @@
 <link rel="preload" as="script" href="language.js">
 <link rel="preload" as="script" href="app.js">
 <link rel="expect" href="#localized-ui" blocking="render">
+<link rel="describedby" type="application/json" href="task.json" title="只读示例 / Read-only example">
 </head>
 <body>
   <header class="frame">
@@ -121,8 +122,9 @@
         </div>
         <div class="result-line">
           <p id="stats" role="status"></p>
-          <label class="check"><input type="checkbox" id="onlyFit"> 隐藏估算不满足的模型</label>
+          <label class="check"><input type="checkbox" id="onlyFit" aria-describedby="fit-rule"> 隐藏估算不满足的模型</label>
         </div>
+        <p class="fine" id="fit-rule"><span>筛选后仍保留“需实测”的模型。</span> <a href="#memory-example">看估算依据和示例</a></p>
         <div class="first-fit" id="starter" hidden>
           <div><small id="starter-kind"></small><strong id="starter-model"></strong><span id="starter-details"></span></div>
           <button type="button" id="show-command">查看命令 ↓</button>
@@ -142,6 +144,7 @@
 </details>
         <div id="models" class="cards"></div>
         <p class="notice" id="empty" role="status" hidden></p>
+        <button type="button" id="reveal-models" aria-controls="models" hidden>查看被隐藏的型号</button>
         <p id="live" role="status" class="sr"></p>
         <noscript><p class="notice">启用 JavaScript 使用筛选，或 <a href="models.json">直接查看型号数据库</a>。</p></noscript>
       </section>
@@ -156,10 +159,26 @@
       </dl>
       <p class="fine"><a href="https://github.com/AIPMAndy/FreeLocalAI#部署教程">看完整安装步骤与离线用法</a></p>
     </section>
-    <section class="costs example" aria-labelledby="example-title">
+    <section id="memory-example" class="costs example" aria-labelledby="example-title">
       <div>
-        <h2 id="example-title">16 GiB Mac mini 怎么开始</h2>
-        <p>先试短文本摘要和改写。在筛选器选 Apple 芯片、16 GiB、Ollama 和 4,096 token，搜索 Qwen3 0.6B。页面按 0.52 GB 的 Q4_K_M 包估算约 2.6 GiB，系统预留后有 12 GiB 可用预算。</p>
+        <h2 id="memory-example-title">16 GiB 的 Apple 芯片 Mac 能试哪个小模型？</h2>
+        <p>以 Qwen3 0.6B 为例。Ollama 的 Q4_K_M 包约 0.52 GB。按 16 GiB 统一内存、50 GB 可用硬盘和单实例估算，4,096 token 需要 2.6 GiB，16,384 token 需要 5.6 GiB。</p>
+        <p>系统预留 4 GiB，估算预算为 12 GiB。两种长度都有余量，实际速度、峰值内存和兼容性仍需设备验证。</p>
+        <table><caption>同一模型换包后，内存和硬盘需求会变。按单实例、短 / 长上下文计算。</caption><thead><tr><th scope="col">分发包</th><th scope="col">内存 GiB</th><th scope="col">硬盘 GB</th></tr></thead><tbody>
+          <tr><th scope="row"><a href="https://ollama.com/library/qwen3:0.6b">Ollama</a><small>GGUF · Q4_K_M</small></th><td>2.6 / 5.6</td><td>0.7</td></tr>
+          <tr><th scope="row"><a href="https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf">LM Studio</a><small>GGUF · Q8_0</small></th><td>2.7 / 5.7</td><td>1.5</td></tr>
+          <tr><th scope="row"><a href="https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf">llama.cpp</a><small>GGUF · Q8_0</small></th><td>2.7 / 5.7</td><td>0.8</td></tr>
+          <tr><th scope="row"><a href="https://huggingface.co/Qwen/Qwen3-0.6B-MLX-4bit/blob/173234aa840d113125e9f2271100ddbaf16c9620/model.safetensors">MLX-LM</a><small>MLX · 4-bit</small></th><td>2.4 / 5.4</td><td>0.4</td></tr></tbody></table>
+        <p>本例在 Mac 上使用 Ollama 或 LM Studio 需要 macOS 14 或以上。LM Studio 的 Mac 版和本目录的 MLX-LM 路线限 Apple 芯片。Windows x64 使用 LM Studio 需支持 AVX2。网页不检测系统版本或驱动。</p>
+        <div class="reading-links"><a href="https://docs.ollama.com/macos">Ollama 系统要求</a><a href="https://lmstudio.ai/docs/app/system-requirements">LM Studio 系统要求</a><a href="https://docs.ollama.com/context-length">上下文说明</a><a href="https://lmstudio.ai/docs/cli/local-models/import">复制导入说明</a></div>
+        <details>
+        <summary>为什么会显示“需实测”？</summary>
+        <p>清单按平台、运行器和分发包匹配，再按用途、许可、容量与搜索词筛选。按下载体积从小到大排列。试跑优先选有余量的非向量模型，不代表质量排名。</p>
+        <p>短 / 长分别按 4,096 和 16,384 token 规划，需要在运行器中另行设置。系统内存扣除 4 GiB 或总量的 20%，取较大者。独显单独扣除 1 GiB。</p>
+        <p>权重按字节换算为 GiB 后乘 1.15。短 / 长请求再加 2 / 5 GiB，向量模型改加 1 / 3 GiB，视觉另加 1 GiB。独立实例分别计内存。硬盘按十进制 GB 预留一份，通常乘 1.2，LM Studio 复制导入乘 2.2。</p>
+        <p>已知上下文超限或硬盘不足时直接排除。其余模型在预算的 85% 以内为有余量。超过 85% 但未超预算，或显存不足而系统内存可能承接时，标为需实测。后者取决于后端支持。</p>
+        </details>
+        <div class="reading-links"><a href="?platform=mac-arm&amp;runtime=ollama&amp;mode=unified&amp;ram=16&amp;disk=50&amp;context=short&amp;replicas=1&amp;category=chat&amp;fit=1#catalog">打开 16 GiB 示例</a><a href="index.md">完整内存对照表</a><a href="models.json">分发记录</a><a href="fit.js">计算代码</a><a href="llms.txt">AI 导读</a><a href="task.json">示例 JSON</a></div>
         <p>如果要检索内部文档，再试 Nomic Embed Text v1.5 生成向量，把原文与索引保存在自己的设备。开始前用少量非敏感样本验证效果。</p>
       </div>
       <a class="service-cta" href="https://www.a6no1.cn/contact" target="_blank" rel="noopener noreferrer">咨询团队本地 AI 落地</a>

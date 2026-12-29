@@ -224,3 +224,21 @@ input,select,button{max-width:100%;min-width:0}
 #inquiry #brief-status:not(:empty){margin-top:8px}
 #inquiry .brief-body :focus-visible{outline:3px solid #135d9b;outline-offset:3px}
 @media print{#inquiry{display:none}}
+
+#memory-example {scroll-margin-top:5rem;display:block}
+#memory-example table {font-size:.95rem;border-collapse:collapse;margin-block:1rem;width:100%;max-width:42rem;font-variant-numeric:tabular-nums}
+#memory-example caption {text-align:start;color:var(--muted);padding-bottom:.65rem}
+#memory-example :is(th,td) {border-bottom:1px solid var(--line);padding:.55rem .25rem;text-align:end}
+#memory-example th:first-child {text-align:start}
+#memory-example small {display:block;color:var(--muted);font-weight:400}
+#memory-example details {border-block:1px solid var(--line);padding-block:.6rem}
+#memory-example summary {cursor:pointer;font-weight:600;color:var(--accent)}
+#memory-example .reading-links {display:flex;gap:0 16px;flex-wrap:wrap;margin-block:6px}
+#memory-example .reading-links a {display:inline-flex;align-items:center;min-height:40px;font-size:.94rem}
+#memory-example .service-cta {margin-top:1rem}
+#fit-rule a {display:inline-block;line-height:2}
+@media (max-width:420px) {
+  #memory-example table {font-size:.88rem}
+  #memory-example :is(th,td) {padding-inline:.12rem}
+}
+#reveal-models {margin-top:.6rem;min-height:44px}

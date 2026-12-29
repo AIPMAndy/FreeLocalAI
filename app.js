@@ -71,6 +71,18 @@ function updateModes(platform) {
   mode.value = modes.includes(previous) ? previous : modes[0];
 }
 
+function emptyMessage(hidden) {
+  if (!hidden.length) return '没有符合条件的模型。可以更改运行器、用途或容量筛选。';
+  // Reuse the catalog's verdict. Mixed causes are explained on each card.
+  const reasons = new Set(hidden.map(model => model.route));
+  if (reasons.size === 1) {
+    if (reasons.has('硬盘空间不足')) return '匹配的包都超出可用硬盘空间。请核对剩余 GB 或查看各包的硬盘需求。';
+    if (reasons.has('当前内存预算不足')) return '匹配的包都超出当前内存预算。可尝试缩短上下文或减少独立实例。';
+    if (reasons.has('超过这个分发版本的上下文上限')) return '所选上下文超出匹配包的已知上限。请改用短上下文。';
+  }
+  return '容量筛选隐藏了全部匹配项。展开后可逐项核对上下文、硬盘和内存限制。';
+}
+
 function render() {
   const platform = byId('platform').value;
   const runtime = byId('runtime').value;
@@ -80,6 +92,7 @@ function render() {
   byId('runtimeHelp').innerHTML = escapeHtml(runtimeInfo.note) + ' ' + externalLink(runtimeInfo.source, '官方说明');
 
   let error = '';
+  let hiddenMatches = [];
   current = [];
   if (!runtimeSupports(runtime, platform)) {
     error = runtimeInfo.label + ' 在 ' + PLATFORMS[platform].label + ' 暂无本目录核实的安装路线。请选另一运行器。';
@@ -89,21 +102,25 @@ function render() {
       hardware[key] = byId(key).value;
     }
     try {
-      current = filter(globalThis.MODELS, hardware, {
-        runtime,
-        category: byId('category').value,
-        commercial: byId('commercial').value,
-        onlyFit: byId('onlyFit').checked
-      });
       const query = byId('query').value.trim().toLowerCase();
-      if (query) {
-        current = current.filter(model => {
+      function matches(onlyFit) {
+        const list = filter(globalThis.MODELS, hardware, {
+          runtime,
+          category: byId('category').value,
+          commercial: byId('commercial').value,
+          onlyFit
+        });
+        if (!query) return list;
+        return list.filter(model => {
           const task = categoryLabels[model.category];
           return [model.name, model.tag, model.repo, model.publisher, model.description,
             model.license, model.format, task, englishModelText(task), englishModelText(model.description)]
             .join(' ').toLowerCase().includes(query);
         });
       }
+      const onlyFit = byId('onlyFit').checked;
+      current = matches(onlyFit);
+      if (onlyFit && current.length === 0) hiddenMatches = matches(false);
     } catch (exception) {
       if (!(exception instanceof RangeError)) throw exception;
       error = '请输入有效的内存和硬盘容量。';
@@ -175,7 +192,8 @@ function render() {
       ' · ' + pick.required + ' GiB ' + (en ? 'estimated memory' : '预估内存');
     byId('show-command').dataset.index = current.indexOf(pick);
   }
-  byId('empty').textContent = '没有符合条件的模型。可以更改运行器、用途或容量筛选。';
+  byId('empty').textContent = emptyMessage(hiddenMatches);
+  byId('reveal-models').hidden = hiddenMatches.length === 0;
   byId('empty').hidden = Boolean(error) || current.length > 0;
 }
 
@@ -266,6 +284,11 @@ document.querySelectorAll('[data-ram]').forEach(button => {
     byId(byId('mode').value === 'gpu' ? 'vram' : 'ram').value = button.dataset.ram;
     render();
   });
+});
+byId('reveal-models').addEventListener('click', () => {
+  byId('onlyFit').checked = false;
+  render();
+  byId('onlyFit').focus();
 });
 byId('reset').addEventListener('click', () => {
   byId('query').value = '';

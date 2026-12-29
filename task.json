@@ -1,0 +1,182 @@
+{
+  "product": "FreeLocalAI",
+  "kind": "read-only example",
+  "canonical": "https://aipmandy.github.io/FreeLocalAI/",
+  "answerUrl": "https://aipmandy.github.io/FreeLocalAI/#memory-example",
+  "exampleUrl": "https://aipmandy.github.io/FreeLocalAI/?platform=mac-arm&runtime=ollama&mode=unified&ram=16&disk=50&context=short&replicas=1&category=chat&fit=1#catalog",
+  "question": {
+    "zh-CN": "16 GiB 的 Apple 芯片 Mac 能试哪个小模型？",
+    "en": "Which small model can I try on a 16 GiB Apple silicon Mac?"
+  },
+  "answer": {
+    "zh-CN": "以 Qwen3 0.6B 为例。Ollama 的 Q4_K_M 包约 0.52 GB。按 16 GiB 统一内存、50 GB 可用硬盘和单实例估算，4,096 token 需要 2.6 GiB，16,384 token 需要 5.6 GiB。",
+    "en": "For Qwen3 0.6B the Ollama Q4_K_M package is about 0.52 GB. With 16 GiB of unified memory, 50 GB free disk and one instance, estimated memory is 2.6 GiB at 4,096 tokens or 5.6 GiB at 16,384 tokens."
+  },
+  "input": {
+    "platform": "mac-arm",
+    "runtime": "ollama",
+    "mode": "unified",
+    "ram": 16,
+    "disk": 50,
+    "context": "short",
+    "replicas": 1,
+    "category": "chat",
+    "fit": 1
+  },
+  "expected": {
+    "tag": "qwen3:0.6b",
+    "budgetGiB": 12,
+    "requiredGiB": 2.6,
+    "diskRequiredGB": 0.7,
+    "status": "yes",
+    "at16384GiB": 5.6,
+    "packages": [
+      {
+        "runtime": "ollama",
+        "format": "GGUF · Q4_K_M",
+        "source": "https://ollama.com/library/qwen3:0.6b",
+        "downloadBytes": 522640096,
+        "shortGiB": 2.6,
+        "longGiB": 5.6,
+        "diskGB": 0.7
+      },
+      {
+        "runtime": "lmstudio",
+        "format": "GGUF · Q8_0",
+        "source": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf",
+        "downloadBytes": 639446688,
+        "shortGiB": 2.7,
+        "longGiB": 5.7,
+        "diskGB": 1.5
+      },
+      {
+        "runtime": "llama",
+        "format": "GGUF · Q8_0",
+        "source": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf",
+        "downloadBytes": 639446688,
+        "shortGiB": 2.7,
+        "longGiB": 5.7,
+        "diskGB": 0.8
+      },
+      {
+        "runtime": "mlx",
+        "format": "MLX · 4-bit",
+        "source": "https://huggingface.co/Qwen/Qwen3-0.6B-MLX-4bit/blob/173234aa840d113125e9f2271100ddbaf16c9620/model.safetensors",
+        "downloadBytes": 316825742,
+        "shortGiB": 2.4,
+        "longGiB": 5.4,
+        "diskGB": 0.4
+      }
+    ]
+  },
+  "limitations": {
+    "zh-CN": "系统预留 4 GiB，估算预算为 12 GiB。两种长度都有余量，实际速度、峰值内存和兼容性仍需设备验证。",
+    "en": "After a 4 GiB system reserve, the budget is 12 GiB. Both estimates leave room. Speed, peak memory and compatibility still need device testing."
+  },
+  "errors": [
+    {
+      "when": "unsupported runtime or platform",
+      "recovery": {
+        "zh-CN": "切换到目录支持的组合，例如 Apple 芯片 Mac 与 Ollama。",
+        "en": "Choose a listed pair such as Apple silicon and Ollama."
+      }
+    },
+    {
+      "when": "invalid capacity",
+      "recovery": {
+        "zh-CN": "RAM 1–2048 GiB，显存 0–1024 GiB，硬盘 0–100000 GB。",
+        "en": "Use 1–2048 GiB RAM, 0–1024 GiB VRAM and 0–100000 GB free disk."
+      }
+    },
+    {
+      "when": "status=no",
+      "recovery": {
+        "zh-CN": "先核对包的上下文上限和可用硬盘，再尝试短上下文或较小的包。",
+        "en": "Check the package context limit and disk first, then try a shorter context or smaller package."
+      }
+    },
+    {
+      "when": "all matches hidden by fit=1",
+      "recovery": {
+        "zh-CN": "选择「查看被隐藏的型号」，逐项核对卡片上的限制。其他筛选条件不变。",
+        "en": "Choose Show hidden models to inspect each limit without resetting other filters."
+      }
+    },
+    {
+      "when": "no matches",
+      "recovery": {
+        "zh-CN": "清空搜索、类别、许可和容量筛选，再核对运行器。",
+        "en": "Reset search, category, license and capacity filters. Check the runtime."
+      }
+    }
+  ],
+  "next": {
+    "zh-CN": "打开示例配置，找到 Qwen3 0.6B 卡片，切换上下文比较。无需安装运行器或下载权重。",
+    "en": "Open the example, find Qwen3 0.6B and switch context lengths. No runtime installation or model download is required."
+  },
+  "sources": [
+    "https://aipmandy.github.io/FreeLocalAI/index.md",
+    "https://aipmandy.github.io/FreeLocalAI/models.json",
+    "https://aipmandy.github.io/FreeLocalAI/fit.js",
+    "https://ollama.com/library/qwen3:0.6b",
+    "https://docs.ollama.com/context-length",
+    "https://docs.ollama.com/macos",
+    "https://lmstudio.ai/docs/app/system-requirements",
+    "https://huggingface.co/Qwen/Qwen3-0.6B",
+    "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf",
+    "https://huggingface.co/Qwen/Qwen3-0.6B-MLX-4bit/blob/173234aa840d113125e9f2271100ddbaf16c9620/model.safetensors",
+    "https://lmstudio.ai/docs/cli/local-models/import"
+  ],
+  "selection": {
+    "filterBy": [
+      "runtime and platform",
+      "matching distribution",
+      "category",
+      "commercial license category",
+      "fit",
+      "local search"
+    ],
+    "order": "download size ascending",
+    "starter": "first yes excluding embeddings if possible, otherwise first yes, otherwise no suggestion",
+    "fit=1": [
+      "yes",
+      "maybe"
+    ],
+    "hiddenByFit": [
+      "no"
+    ],
+    "searchShared": false
+  },
+  "estimate": {
+    "kind": "planning estimate only",
+    "catalogChecked": "2026-12-05",
+    "contextTokens": {
+      "short": 4096,
+      "long": 16384
+    },
+    "replicasAllowed": [
+      1,
+      2,
+      4
+    ],
+    "ramReserveGiB": "max(4, 0.2 * ramGiB)",
+    "vramReserveGiB": 1,
+    "budget": "nonnegative remaining GiB, rounded down to a tenth",
+    "requiredGiB": "(downloadBytes / 2^30 * 1.15 + overheadGiB) * replicas, rounded up to a tenth",
+    "overheadGiB": {
+      "short": 2,
+      "long": 5,
+      "embedShort": 1,
+      "embedLong": 3,
+      "extraForVision": 1
+    },
+    "diskRequiredGB": "downloadBytes / 10^9 * (2.2 for LM Studio copy, 1.2 otherwise), rounded up to a tenth, once",
+    "rulesInOrder": [
+      "no if above a known context limit or below required disk",
+      "yes if required <= 85% of budget",
+      "maybe if required <= budget or GPU fallback might fit system RAM",
+      "no otherwise"
+    ],
+    "platforms": "See PLATFORMS and RUNTIMES in fit.js. Only catalogued pairings are shown. The site does not inspect the OS, hardware or drivers."
+  }
+}
